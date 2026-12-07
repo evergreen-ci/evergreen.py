@@ -44,7 +44,7 @@ class _CrossFileLoader(yaml.SafeLoader):
         return node
 
     def compose_node(self, parent: Any, index: Any) -> Any:
-        if not self.check_event(AliasEvent):
+        if not self.check_event(AliasEvent):  # type: ignore[no-untyped-call]
             # Let an anchor definition shadow one inherited from an earlier
             # include instead of raising 'found duplicate anchor'.
             anchor = self.peek_event().anchor  # type: ignore[no-untyped-call]
@@ -62,7 +62,7 @@ def _compose_anchors(path: Path, anchors: Dict[str, Any]) -> Dict[str, Any]:
 
 
 @functools.cache
-def _seed_tables(project_config: Path) -> Dict[Path, Dict[str, Any]]:
+def _seed_tables(project_config: Path, base_dir: Path) -> Dict[Path, Dict[str, Any]]:
     """
     Return, per included file, the anchor table visible to that file.
 
@@ -72,31 +72,39 @@ def _seed_tables(project_config: Path) -> Dict[Path, Dict[str, Any]]:
     """
     tables: Dict[Path, Dict[str, Any]] = {}
     anchors: Dict[str, Any] = {}
-    for path in iter_include_files(project_config):
+    for path in iter_include_files(project_config, base_dir):
         tables[path.resolve()] = dict(anchors)
         anchors = _compose_anchors(path, anchors)
     return tables
 
 
-def iter_include_files(project_config: PathLike) -> Iterator[Path]:
+def iter_include_files(
+    project_config: PathLike, base_dir: Optional[PathLike] = None
+) -> Iterator[Path]:
     """
     Yield the files a project configuration includes, in include order.
 
     :param project_config: Path to the project configuration file.
+    :param base_dir: Directory that include paths are relative to. Defaults to
+        the current working directory, matching the evergreen CLI, which is run
+        from the repository root.
     :return: Iterator of paths to the included files.
     """
     root = yaml.safe_load(Path(project_config).read_text(encoding="utf-8")) or {}
     includes = root.get("include") or []
     if not isinstance(includes, list):
         raise ValueError(f"{project_config} has a non-list include statement.")
+    base = Path(base_dir) if base_dir else Path()
     for entry in includes:
-        path = Path(entry["filename"])
+        path = base / entry["filename"]
         if not path.is_file():
             raise FileNotFoundError(f"{project_config} includes missing component {path}.")
         yield path
 
 
-def load_included_file(path: PathLike, project_config: PathLike) -> Any:
+def load_included_file(
+    path: PathLike, project_config: PathLike, base_dir: Optional[PathLike] = None
+) -> Any:
     """
     Parse one included file of a project configuration, resolving cross-file anchors.
 
@@ -107,10 +115,12 @@ def load_included_file(path: PathLike, project_config: PathLike) -> Any:
 
     :param path: Path to the included file.
     :param project_config: Path to the project configuration that includes it.
+    :param base_dir: Directory that include paths are relative to; see
+        iter_include_files.
     :return: Parsed contents of the file.
     """
     path = Path(path)
-    tables = _seed_tables(Path(project_config))
+    tables = _seed_tables(Path(project_config), Path(base_dir or Path()))
     try:
         seed = tables[path.resolve()]
     except KeyError:
@@ -121,14 +131,18 @@ def load_included_file(path: PathLike, project_config: PathLike) -> Any:
     return loader.get_single_data()
 
 
-def resolve_include_path(path: PathLike, project_config: PathLike) -> Optional[Path]:
+def resolve_include_path(
+    path: PathLike, project_config: PathLike, base_dir: Optional[PathLike] = None
+) -> Optional[Path]:
     """
     Return the absolute path of an included file, if the project config includes it.
 
     :param path: Path to the included file.
     :param project_config: Path to the project configuration.
+    :param base_dir: Directory that include paths are relative to; see
+        iter_include_files.
     :return: Resolved path, or None if the project config does not include it.
     """
-    tables = _seed_tables(Path(project_config))
+    tables = _seed_tables(Path(project_config), Path(base_dir or Path()))
     resolved = Path(path).resolve()
     return resolved if resolved in tables else None

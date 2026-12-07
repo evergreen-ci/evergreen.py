@@ -172,3 +172,28 @@ def test_cache_is_keyed_by_project_config(tmp_path: Path):
         ]
         == 9
     )
+
+
+class TestBaseDir(object):
+    def test_include_paths_relative_to_base_dir(self, tmp_path: Path):
+        # Same layout as a real checkout: the project config lists include paths
+        # relative to the repository root, not to its own directory.
+        (tmp_path / "etc").mkdir()
+        (tmp_path / "etc" / "components").mkdir()
+        (tmp_path / "etc" / "components" / "first.yml").write_text(
+            "variables:\n  - &template\n    priority: 5\n", encoding="utf-8"
+        )
+        (tmp_path / "etc" / "components" / "second.yml").write_text(
+            "tasks:\n  - <<: *template\n    name: my_task\n", encoding="utf-8"
+        )
+        config = tmp_path / "etc" / "project.yml"
+        config.write_text(
+            "include:\n"
+            "  - filename: etc/components/first.yml\n"
+            "  - filename: etc/components/second.yml\n",
+            encoding="utf-8",
+        )
+        doc = under_test.load_included_file(
+            tmp_path / "etc" / "components" / "second.yml", config, base_dir=tmp_path
+        )
+        assert doc["tasks"][0]["priority"] == 5
