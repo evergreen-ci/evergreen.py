@@ -1,4 +1,10 @@
 # Changelog
+## Unreleased
+- Add `evergreen.project_config` with `iter_include_files` and `load_included_file`: parse
+  project configuration files that use `include` lists and cross-file YAML anchors (aliases
+  resolving to anchors defined in an earlier included file). Such files raise a PyYAML
+  `ComposerError` when parsed with a bare `yaml.safe_load`.
+
 ## 3.22.0 - 2026-10-01
 - `graphql`, `task_history` and `task_history_iter` accept a `timeout` argument to override the
   client's timeout per call, since GraphQL queries can take much longer than REST calls.
