@@ -19,6 +19,7 @@ from evergreen.manifest import Manifest
 from evergreen.oidc import OidcToken, OidcTokenManager
 from evergreen.patch import Patch
 from evergreen.project import Project
+from evergreen.project_config import iter_include_files, load_included_file
 from evergreen.stats import TaskStats, TestStats
 from evergreen.task import Task
 from evergreen.task_annotations import TaskAnnotation
