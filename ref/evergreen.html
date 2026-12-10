@@ -3684,6 +3684,82 @@ from the appropriate source.</p>
 </dd></dl>
 
 </section>
+<section id="module-evergreen.project_config">
+<span id="evergreen-project-config-module"></span><h2>evergreen.project_config module<a class="headerlink" href="#module-evergreen.project_config" title="Link to this heading">¶</a></h2>
+<p>Load project configuration files that use includes and cross-file YAML anchors.</p>
+<p>Evergreen resolves YAML aliases against anchors defined in any earlier file of a
+project configuration’s include list (see the <code class="docutils literal notranslate"><span class="pre">include</span></code> project setting). A
+file relying on such cross-file anchors cannot be parsed with a bare
+<code class="docutils literal notranslate"><span class="pre">yaml.safe_load</span></code>: the PyYAML composer raises a ComposerError as soon as it
+reaches an alias the file does not define itself. Parse those files with
+<a class="reference internal" href="#evergreen.project_config.load_included_file" title="evergreen.project_config.load_included_file"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_included_file()</span></code></a> instead, which mirrors Evergreen’s own preprocessing:</p>
+<ul class="simple">
+<li><p>anchors defined in earlier included files are visible to later ones,</p></li>
+<li><p>a file’s own definitions shadow ones inherited from earlier files,</p></li>
+<li><p>within one file, later definitions shadow earlier ones, as in plain YAML.</p></li>
+</ul>
+<dl class="py function">
+<dt class="sig sig-object py" id="evergreen.project_config.iter_include_files">
+<span class="sig-prename descclassname"><span class="pre">evergreen.project_config.</span></span><span class="sig-name descname"><span class="pre">iter_include_files</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project_config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_dir</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Iterator</span><span class="p"><span class="pre">[</span></span><span class="pre">Path</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/evergreen/project_config.html#iter_include_files"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#evergreen.project_config.iter_include_files" title="Link to this definition">¶</a></dt>
+<dd><p>Yield the files a project configuration includes, in include order.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>project_config</strong> – Path to the project configuration file.</p></li>
+<li><p><strong>base_dir</strong> – Directory that include paths are relative to. Defaults to
+the current working directory, matching the evergreen CLI, which is run
+from the repository root.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Iterator of paths to the included files.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="evergreen.project_config.load_included_file">
+<span class="sig-prename descclassname"><span class="pre">evergreen.project_config.</span></span><span class="sig-name descname"><span class="pre">load_included_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">project_config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_dir</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Any</span></span></span><a class="reference internal" href="../_modules/evergreen/project_config.html#load_included_file"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#evergreen.project_config.load_included_file" title="Link to this definition">¶</a></dt>
+<dd><p>Parse one included file of a project configuration, resolving cross-file anchors.</p>
+<p>Anchor definitions from every file earlier in the include list of the
+project configuration are visible, matching how Evergreen itself evaluates
+the project. Anchor tables are cached, but the returned object is
+constructed fresh on every call.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>path</strong> – Path to the included file.</p></li>
+<li><p><strong>project_config</strong> – Path to the project configuration that includes it.</p></li>
+<li><p><strong>base_dir</strong> – Directory that include paths are relative to; see
+iter_include_files.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Parsed contents of the file.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="evergreen.project_config.resolve_include_path">
+<span class="sig-prename descclassname"><span class="pre">evergreen.project_config.</span></span><span class="sig-name descname"><span class="pre">resolve_include_path</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">project_config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_dir</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/evergreen/project_config.html#resolve_include_path"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#evergreen.project_config.resolve_include_path" title="Link to this definition">¶</a></dt>
+<dd><p>Return the absolute path of an included file, if the project config includes it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>path</strong> – Path to the included file.</p></li>
+<li><p><strong>project_config</strong> – Path to the project configuration.</p></li>
+<li><p><strong>base_dir</strong> – Directory that include paths are relative to; see
+iter_include_files.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Resolved path, or None if the project config does not include it.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
 <section id="module-evergreen.resource_type_permissions">
 <span id="evergreen-resource-type-permissions-module"></span><h2>evergreen.resource_type_permissions module<a class="headerlink" href="#module-evergreen.resource_type_permissions" title="Link to this heading">¶</a></h2>
 <p>Evergreen representation of a user’s permissions.</p>
@@ -6226,6 +6302,12 @@ argument.</p>
 <li><a class="reference internal" href="#evergreen.project.Project.tracks_push_events"><code class="docutils literal notranslate"><span class="pre">Project.tracks_push_events</span></code></a></li>
 </ul>
 </li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-evergreen.project_config">evergreen.project_config module</a><ul>
+<li><a class="reference internal" href="#evergreen.project_config.iter_include_files"><code class="docutils literal notranslate"><span class="pre">iter_include_files()</span></code></a></li>
+<li><a class="reference internal" href="#evergreen.project_config.load_included_file"><code class="docutils literal notranslate"><span class="pre">load_included_file()</span></code></a></li>
+<li><a class="reference internal" href="#evergreen.project_config.resolve_include_path"><code class="docutils literal notranslate"><span class="pre">resolve_include_path()</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#module-evergreen.resource_type_permissions">evergreen.resource_type_permissions module</a><ul>

@@ -126,6 +126,14 @@ evergreen.project module
    :show-inheritance:
    :undoc-members:
 
+evergreen.project\_config module
+--------------------------------
+
+.. automodule:: evergreen.project_config
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
 evergreen.resource\_type\_permissions module
 --------------------------------------------
 
