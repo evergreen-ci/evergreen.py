@@ -1,4 +1,10 @@
 # Changelog
+## 3.23.0 - 2026-12-11
+- Add `evergreen.project_config` with `load_included_file`, `iter_include_files` and
+  `resolve_include_path`: parse one included file of a project configuration with cross-file
+  YAML anchors resolved the way Evergreen's own preprocessing does (anchors from earlier
+  includes visible, later definitions shadowing earlier ones).
+
 ## 3.22.0 - 2026-10-01
 - `graphql`, `task_history` and `task_history_iter` accept a `timeout` argument to override the
   client's timeout per call, since GraphQL queries can take much longer than REST calls.
